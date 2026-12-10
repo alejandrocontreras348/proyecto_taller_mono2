@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 256" role="img" aria-label="Banner CCUNI">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#4A0000"/><stop offset="1" stop-color="#800000"/></linearGradient></defs>
+  <rect width="1200" height="256" fill="url(#g)"/>
+  <text x="600" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-size="56" font-weight="800" fill="#D4AF37">CENTRO CULTURAL UNI</text>
+  <text x="600" y="176" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#ffffff" opacity="0.85">150 años de la UNI · Elencos del CCUNI</text>
+</svg>

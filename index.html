@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="UNI Cultura Horarios: planificador de horarios y seguimiento de talleres de los elencos del CCUNI.">
+    <title>Intranet Estudiantil - CCUNI</title>
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+    <script src="vendor/tailwind/tailwind.js"></script>
+    <script src="src/js/config/tailwind.config.js"></script>
+    <link rel="stylesheet" href="src/css/styles.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans h-screen overflow-hidden selection:bg-uni-maroon selection:text-white">
+
+    <div id="toasts" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm" role="status" aria-live="polite"></div>
+
+    <!-- LOGIN -->
+    <div id="view-login" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto py-6">
+        <div class="absolute inset-0 bg-gray-900/90 backdrop-blur-md"></div>
+        <div class="bg-white p-8 sm:p-10 rounded-2xl border-t-8 border-uni-maroon shadow-2xl max-w-md w-full z-10 fade-in relative my-auto">
+            <div class="text-center flex flex-col items-center space-y-4 mb-6">
+                <div class="w-20 h-20 bg-uni-maroon rounded-full flex items-center justify-center text-white text-3xl font-black shadow-lg">CC</div>
+                <div>
+                    <h1 class="text-3xl font-black text-gray-900 tracking-tight">Mi CCUNI</h1>
+                    <p class="text-[11px] text-uni-gold uppercase tracking-[0.2em] font-bold mt-1">Intranet Estudiantil</p>
+                </div>
+            </div>
+
+            <form id="loginForm" class="space-y-4" novalidate>
+                <div>
+                    <label for="emailInput" class="sr-only">Correo institucional</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-gray-400 pointer-events-none" aria-hidden="true"></i>
+                        <input id="emailInput" type="email" autocomplete="off" placeholder="Correo Institucional (@uni.pe)" aria-describedby="loginError" class="w-full bg-gray-50 border border-gray-300 rounded-lg pl-12 pr-4 py-3 text-sm text-gray-900 focus:ring-2 focus:ring-uni-maroon outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label for="passwordInput" class="sr-only">Contraseña</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-3.5 text-gray-400 pointer-events-none" aria-hidden="true"></i>
+                        <input id="passwordInput" type="password" autocomplete="off" placeholder="Contraseña ORCE" class="w-full bg-gray-50 border border-gray-300 rounded-lg pl-12 pr-4 py-3 text-sm text-gray-900 focus:ring-2 focus:ring-uni-maroon outline-none">
+                    </div>
+                </div>
+                <p class="text-[11px] text-gray-500"><i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i> Acceso de demostración: el correo y la contraseña solo se validan en tu navegador; <strong>no se envían ni se guardan</strong>.</p>
+
+                <label class="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                    <input id="consentimiento" type="checkbox" class="mt-0.5 accent-[#800000]">
+                    <span>Acepto el <button type="button" id="verAviso" class="underline text-uni-maroon font-bold">aviso de uso de datos</button> (Ley N.° 29733): se guardan solo en este dispositivo mi horario, selección de talleres, asistencia y mensajes.</span>
+                </label>
+
+                <p id="loginError" class="text-xs font-bold text-red-600 min-h-[1rem]" role="alert"></p>
+
+                <button type="submit" class="w-full bg-uni-maroon hover:bg-uni-dark text-white font-bold py-3.5 rounded-lg text-sm transition-all shadow-lg flex justify-center items-center gap-2">
+                    Ingresar
+                </button>
+            </form>
+            <div class="mt-4 pt-4 border-t border-gray-100 text-center">
+                <button type="button" id="btnIniciarPrueba" class="text-xs font-bold text-gray-500 hover:text-uni-maroon underline">
+                    <i class="fa-solid fa-flask mr-1" aria-hidden="true"></i> Participar en la prueba de usabilidad
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HORARIO -->
+    <div id="view-horario" class="hidden fixed inset-0 z-40 bg-gray-50 overflow-y-auto">
+        <div class="max-w-5xl mx-auto p-4 sm:p-8 fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-black text-gray-900"><i class="fa-solid fa-calendar-check text-uni-maroon mr-2" aria-hidden="true"></i> Sincronización Académica</h2>
+                <p class="text-gray-500 mt-2">Marca los bloques de 2 horas donde tienes clases o laboratorios en la UNI (Lunes a Sábado).</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 overflow-x-auto">
+                <div class="min-w-[800px]">
+                    <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-gray-500 uppercase mb-2" aria-hidden="true">
+                        <div>Hora</div><div>Lunes</div><div>Martes</div><div>Miércoles</div><div>Jueves</div><div>Viernes</div><div>Sábado</div>
+                    </div>
+                    <div id="grid-horario" class="space-y-2"></div>
+                </div>
+                <div class="mt-8 flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex items-center gap-3 text-sm text-gray-500">
+                        <span><strong id="bloques-count">0</strong> bloque(s) ocupado(s)</span>
+                        <button type="button" id="btnLimpiarHorario" class="text-xs font-bold underline hover:text-uni-maroon">Limpiar horario</button>
+                    </div>
+                    <button type="button" id="btnAnalizar" class="bg-gray-900 hover:bg-black text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-transform active:scale-95">
+                        Analizar Compatibilidad <i class="fa-solid fa-arrow-right ml-2" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SELECCIÓN DE TALLERES -->
+    <div id="view-match" class="hidden fixed inset-0 z-40 bg-gray-100 overflow-y-auto">
+        <div class="max-w-6xl mx-auto p-4 sm:p-8 fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4 border-b border-gray-200 pb-6">
+                <div class="text-center md:text-left">
+                    <h2 class="text-3xl font-black text-gray-900">Selección Cultural Flexible</h2>
+                    <p class="text-gray-500 mt-2">Puedes elegir <strong>más de un elenco</strong> siempre que tus horarios no se crucen.</p>
+                </div>
+                <div class="flex flex-wrap gap-3 justify-center">
+                    <button type="button" id="btnVolverHorario" class="bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 font-bold py-4 px-6 rounded-xl text-sm"><i class="fa-solid fa-arrow-left mr-2" aria-hidden="true"></i> Editar mi horario</button>
+                    <button type="button" id="btnConfirmar" class="bg-uni-maroon hover:bg-uni-dark text-white font-black py-4 px-8 rounded-xl shadow-xl transition-transform active:scale-95 text-sm">
+                        Confirmar selección (<span id="selected-count">0</span>) <i class="fa-solid fa-circle-check ml-2" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <p class="mb-6 text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-3"><i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i> <strong>Simulación de planificación:</strong> esta selección no es una inscripción oficial en los elencos (excluida del alcance, ver cambio C5). Los horarios son datos de ejemplo hasta que cada directiva los valide.</p>
+            <div id="elencos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </div>
+
+    <!-- INTRANET -->
+    <div id="view-intranet" class="hidden w-full h-full flex bg-gray-100">
+        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col shadow-lg z-20 shrink-0">
+            <div class="p-6 border-b border-gray-100 text-center">
+                <h2 class="text-2xl font-black text-gray-900">CCUNI</h2>
+                <p class="text-[10px] font-bold text-uni-maroon uppercase tracking-widest">Intranet</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto" aria-label="Navegación principal">
+                <div id="nav-principal" class="space-y-1"></div>
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest pt-4 pb-1 px-2">Gestión del proyecto (PMBOK)</p>
+                <div id="nav-gestion" class="space-y-1"></div>
+            </nav>
+            <div class="p-4 bg-gray-50 border-t border-gray-100 space-y-2">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-full bg-uni-maroon text-white flex items-center justify-center font-black" aria-hidden="true">E</div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-900">Estudiante UNI</p>
+                        <p class="text-[10px] font-bold text-gray-500 uppercase">Datos solo en este dispositivo</p>
+                    </div>
+                </div>
+                <button type="button" id="btnEditarHorario" class="w-full bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 font-bold py-2 rounded-lg text-xs">Editar horario de clases</button>
+                <button type="button" id="btnSalir" class="w-full bg-gray-100 text-gray-700 hover:bg-gray-200 font-bold py-2 rounded-lg text-xs">Cerrar sesión</button>
+                <button type="button" id="btnResetear" class="w-full bg-red-100 text-red-600 hover:bg-red-600 hover:text-white font-bold py-2 rounded-lg text-xs transition-colors">Cerrar y Resetear Datos</button>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto relative" id="main-intranet">
+            <div class="w-full h-48 bg-gray-900 relative overflow-hidden shrink-0 shadow-md">
+                <img src="assets/img/banner.svg" alt="Banner 150 Años de la UNI" class="w-full h-full object-cover opacity-90">
+                <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-transparent to-transparent"></div>
+                <div class="absolute bottom-6 left-8 flex items-center gap-4">
+                    <a href="https://www.facebook.com/ceculturaluni?locale=es_LA" target="_blank" rel="noopener noreferrer" aria-label="Facebook del CCUNI" class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-lg"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                    <a href="https://www.instagram.com/ceculturaluni/?hl=es" target="_blank" rel="noopener noreferrer" aria-label="Instagram del CCUNI" class="bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:scale-110 transition-transform shadow-lg"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+                    <span class="text-white font-bold text-sm tracking-wide ml-2 drop-shadow-md">Síguenos en nuestras redes oficiales</span>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-8">
+                <!-- TAB INICIO -->
+                <div id="tab-inicio" class="space-y-6 fade-in">
+                    <h3 class="text-2xl font-black text-gray-900">Muro de Novedades</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-8 h-8 bg-uni-maroon rounded-full flex items-center justify-center text-white text-xs"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></div>
+                                <div><p class="font-bold text-sm text-gray-900">Coordinación CCUNI</p><p class="text-[10px] text-gray-500">Mensaje de ejemplo</p></div>
+                            </div>
+                            <p class="text-sm text-gray-700 mb-3">¡Bienvenidos al semestre 2026-II! Puedes planificar varios talleres a la vez sin cruces de horario.</p>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 md:col-span-2">
+                            <h4 class="font-bold text-gray-900 mb-2"><i class="fa-solid fa-thumbtack text-uni-maroon mr-2" aria-hidden="true"></i> Próxima Presentación</h4>
+                            <div class="bg-gray-100 rounded-lg p-4 flex gap-4 items-center">
+                                <div class="w-16 h-16 bg-white rounded-lg shadow flex flex-col justify-center items-center shrink-0">
+                                    <span class="text-xs font-bold text-red-500 uppercase">Oct</span>
+                                    <span class="text-xl font-black text-gray-900">30</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900">Taller: Conociendo a los Elencos Culturales</p>
+                                    <p class="text-xs text-gray-500 mt-1"><i class="fa-solid fa-location-dot mr-1" aria-hidden="true"></i> Museo Eduardo de Habich • 3:00 P.M.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="resumen-inicio"></div>
+                    <div class="mt-6 bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-gray-900 flex items-center gap-2"><i class="fa-brands fa-facebook text-blue-600 text-xl" aria-hidden="true"></i> Actividad Reciente</h4>
+                            <span class="text-[10px] text-gray-400">Publicaciones de ejemplo</span>
+                        </div>
+                        <div id="actividad-social" class="space-y-4"></div>
+                    </div>
+                </div>
+
+                <!-- TAB MIS ELENCOS -->
+                <div id="tab-mielenco" class="hidden fade-in space-y-6">
+                    <section class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm" aria-labelledby="horario-elencos-titulo">
+                        <h3 id="horario-elencos-titulo" class="text-xl font-black text-gray-900"><i class="fa-solid fa-calendar-days text-uni-maroon mr-2" aria-hidden="true"></i> Mi horario de ensayos</h3>
+                        <p class="text-sm text-gray-500 mt-2">Tus elencos con sus días y horas de ensayo, junto a tus clases (en gris). Horas en formato de 24 horas.</p>
+                        <div id="horario-elencos-leyenda" class="flex flex-wrap gap-3 my-4" aria-label="Colores de los elencos"></div>
+                        <p class="text-xs text-gray-500 mb-3">Desliza horizontalmente para ver toda la semana si lo necesitas.</p>
+                        <div class="overflow-x-auto rounded-xl border border-gray-200" tabindex="0" role="region" aria-label="Horario semanal de ensayos">
+                            <div id="horario-elencos" class="horario-semanal"></div>
+                        </div>
+                    </section>
+
+                    <div id="elencos-pills" class="flex flex-wrap gap-2 border-b border-gray-200 pb-4"></div>
+
+                    <div id="vacio-elencos" class="hidden bg-white p-8 rounded-2xl border border-dashed border-gray-300 text-center text-gray-500">
+                        <p class="font-bold">Aún no has elegido ningún elenco.</p>
+                        <button type="button" id="btnIrSeleccion" class="btn mt-4">Elegir talleres</button>
+                    </div>
+
+                    <div id="active-elenco-view" class="space-y-6">
+                        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6 items-start">
+                            <img id="mielenco-img" src="" alt="" class="w-32 h-32 object-cover rounded-xl shadow-md shrink-0">
+                            <div class="flex-1">
+                                <span class="bg-emerald-100 text-emerald-700 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider mb-2 inline-block">Selección activa (simulación)</span>
+                                <h3 id="mielenco-nombre" class="text-3xl font-black text-gray-900">Nombre del Elenco</h3>
+                                <p id="mielenco-horario" class="text-gray-600 mt-2 font-medium"></p>
+                                <p id="mielenco-aviso-datos" class="text-xs text-amber-700 mt-2"></p>
+                            </div>
+                        </div>
+
+                        <div id="card-asistencia" class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm"></div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div id="card-justificacion" class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm"></div>
+                            <div id="card-chat" class="bg-white border border-gray-200 rounded-2xl shadow-sm flex flex-col h-96"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pestañas de gestión: se rellenan desde src/js/ui/gestion/* -->
+                <div id="tab-calidad" class="hidden fade-in"></div>
+                <div id="tab-interesados" class="hidden fade-in"></div>
+                <div id="tab-integracion" class="hidden fade-in"></div>
+                <div id="tab-cambios" class="hidden fade-in"></div>
+                <div id="tab-beneficios" class="hidden fade-in"></div>
+                <div id="tab-privacidad" class="hidden fade-in"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Aviso de uso de datos -->
+    <dialog id="dlg-aviso" class="rounded-2xl p-0 max-w-lg w-[92%] shadow-2xl backdrop:bg-black/50">
+        <div class="p-6 space-y-3" id="dlg-aviso-contenido"></div>
+    </dialog>
+
+    <!-- Panel flotante de la prueba de usabilidad -->
+    <aside id="panel-usabilidad" class="hidden fixed bottom-4 right-4 z-[90] w-80 bg-white border-2 border-uni-maroon rounded-2xl shadow-2xl p-4" aria-label="Prueba de usabilidad"></aside>
+
+    <script type="module" src="src/js/main.js"></script>
+</body>
+</html>

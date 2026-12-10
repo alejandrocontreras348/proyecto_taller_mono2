@@ -1,0 +1,15 @@
+{
+  "name": "uni-cultura-horarios",
+  "version": "2.0.0",
+  "description": "UNI Cultura Horarios: planificador de horarios y seguimiento de talleres de los elencos del CCUNI (Monografía 01 Grupo 8, optimizada según Monografía 02 Grupo 4).",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "e2e": "node tests/e2e/smoke.mjs",
+    "imagenes": "node scripts/generar-imagenes.mjs"
+  }
+}
