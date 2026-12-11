@@ -14,7 +14,8 @@ JavaScript puro (módulos ES), sin paso de compilación y sin dependencias de ej
 ```bash
 npm start        # servidor estático en http://localhost:5173 (requiere Node 20+)
 npm test         # 37 pruebas unitarias (node:test), sin dependencias
-npm run e2e      # prueba de extremo a extremo; requiere Playwright y `npm start` en otra terminal
+npm install && npm run e2e:setup   # una sola vez: instala Playwright y Chromium
+npm run e2e      # prueba de extremo a extremo (levanta y apaga el servidor sola)
 ```
 
 Despliegue: es un sitio estático; en Vercel basta importar el repositorio (sin comando de build, directorio raíz).

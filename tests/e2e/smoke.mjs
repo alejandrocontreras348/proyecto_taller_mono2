@@ -2,7 +2,11 @@
 //   BASE=http://localhost:5173 node tests/e2e/smoke.mjs
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+let chromium;
+try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch {
+  console.error('Falta Playwright. Instálalo una vez con:\n  npm install\n  npm run e2e:setup');
+  process.exit(1);
+}
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS; // carpeta opcional para capturas
